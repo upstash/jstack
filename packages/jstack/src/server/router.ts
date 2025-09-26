@@ -122,8 +122,6 @@ export class Router<
     registeredPaths: string[]
   }
 
-  _errorHandler: undefined | ErrorHandler<any> = undefined
-
   config(config?: RouterConfig) {
     if (config) {
       this._metadata.config = config
@@ -146,11 +144,6 @@ export class Router<
       config: {},
       procedures: {},
       registeredPaths: [],
-    }
-
-    this.onError = (handler: ErrorHandler<any>) => {
-      this._errorHandler = handler
-      return this
     }
 
     this.setupRoutes(procedures)
