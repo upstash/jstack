@@ -1,5 +1,6 @@
 import { PackageManager } from "@/utils/get-user-pkg-manager.js"
 import { drizzleInstaller } from "./drizzle.js"
+import { prismaInstaller } from "./prisma.js"
 import { neonInstaller } from "./neon.js"
 import { noOrmInstaller } from "./no-orm.js"
 import { postgresInstaller } from "./postgres.js"
@@ -8,7 +9,7 @@ import { planetscaleInstaller } from "./planetscale.js"
 
 // Turning this into a const allows the list to be iterated over for programmatically creating prompt options
 // Should increase extensibility in the future
-export const orms = ["none", "drizzle"] as const
+export const orms = ["none", "drizzle", "prisma"] as const
 export type Orm = (typeof orms)[number]
 
 export const dialects = ["postgres"] as const
@@ -56,6 +57,10 @@ export const buildInstallerMap = (
     drizzle: {
       inUse: selectedOrm === "drizzle",
       installer: drizzleInstaller,
+    },
+    prisma: {
+      inUse: selectedOrm === "prisma",
+      installer: prismaInstaller,
     },
   },
   provider: {
