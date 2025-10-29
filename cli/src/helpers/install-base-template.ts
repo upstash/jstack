@@ -3,6 +3,7 @@ import * as p from "@clack/prompts"
 import chalk from "chalk"
 import fs from "fs-extra"
 import ora from "ora"
+import { execa } from "execa"
 
 import { PKG_ROOT } from "@/constants.js"
 import { type InstallerOptions } from "@/installers/index.js"
@@ -103,4 +104,13 @@ export const installBaseTemplate = async ({
   spinner.succeed(
     `${scaffoldedName} ${chalk.green("scaffolded successfully!")}\n`,
   )
+  // Initialize a git repository and make initial commit
+  try {
+    await execa("git", ["init"], { cwd: projectDir })
+    await execa("git", ["add", "."], { cwd: projectDir })
+    await execa("git", ["commit", "-m", "Initial commit"], { cwd: projectDir })
+    logger.info("Initialized git repository")
+  } catch {
+    // ignore if git is not available
+  }
 }

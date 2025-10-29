@@ -4,7 +4,7 @@ import { getUserPkgManager } from "@/utils/get-user-pkg-manager.js"
 
 export interface CliResults {
   projectName: string
-  orm: "none" | "drizzle" | undefined
+  orm: "none" | "drizzle" | "prisma" | undefined
   dialect?: "postgres" | undefined
   provider?: "neon" | "postgres" | "vercel-postgres" | "planetscale" | undefined
   noInstall?: boolean
@@ -40,11 +40,12 @@ export async function runCli(): Promise<CliResults | undefined> {
     return undefined
   }
 
-  const orm = await select<"none" | "drizzle">({
+  const orm = await select<"none" | "drizzle" | "prisma">({
     message: "Which database ORM would you like to use?",
     options: [
       { value: "none", label: "None" },
       { value: "drizzle", label: "Drizzle ORM" },
+      { value: "prisma", label: "Prisma ORM" },
     ],
   })
 
@@ -57,7 +58,6 @@ export async function runCli(): Promise<CliResults | undefined> {
   let provider = undefined
   if (orm === "drizzle") {
     dialect = "postgres" as const // Only offering postgres
-
     provider = await select({
       message: "Which Postgres provider would you like to use?",
       options: [
@@ -66,11 +66,12 @@ export async function runCli(): Promise<CliResults | undefined> {
         { value: "vercel-postgres", label: "Vercel Postgres" },
       ],
     })
-
     if (isCancel(provider)) {
       outro("Setup cancelled.")
       return undefined
     }
+  } else if (orm === "prisma") {
+    // Prisma CLI does not need a separate provider installer
   }
 
   let noInstall = noInstallFlag

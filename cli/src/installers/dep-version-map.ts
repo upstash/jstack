@@ -4,22 +4,27 @@
  */
 export const dependencyVersionMap = {
   // neon
-  "@neondatabase/serverless": "^0.10.4",
+  "@neondatabase/serverless": "*",
 
   // vercel postgres
-  "@vercel/postgres": "^0.10.0",
+  "@vercel/postgres": "*",
 
   // Drizzle
-  "drizzle-kit": "^0.30.1",
-  "drizzle-orm": "^0.39.0",
-  "eslint-plugin-drizzle": "^0.2.3",
-  "@planetscale/database": "^1.19.0",
-  postgres: "^3.4.5",
+  "drizzle-kit": "*",
+  "drizzle-orm": "*",
+  "eslint-plugin-drizzle": "*",
+  "@planetscale/database": "*",
+  postgres: "*",
 
   // TailwindCSS
-  tailwindcss: "^4.0.0",
-  postcss: "^8.5.1",
-  prettier: "^3.3.2",
-  "prettier-plugin-tailwindcss": "^0.6.11",
+  tailwindcss: "*",
+  postcss: "*",
+  prettier: "*",
+  "prettier-plugin-tailwindcss": "*",
+
+  // Prisma
+  prisma: "*",
+  "@prisma/client": "*",
+  "@prisma/extension-accelerate": "*",
 } as const
 export type AvailableDependencies = keyof typeof dependencyVersionMap
