@@ -1,4 +1,4 @@
-import { intro, isCancel, outro, select, text } from "@clack/prompts"
+import { confirm, intro, isCancel, outro, select, text } from "@clack/prompts"
 import color from "picocolors"
 import { getUserPkgManager } from "@/utils/get-user-pkg-manager.js"
 
@@ -8,6 +8,7 @@ export interface CliResults {
   dialect?: "postgres" | undefined
   provider?: "neon" | "postgres" | "vercel-postgres" | "planetscale" | undefined
   noInstall?: boolean
+  useCloudflareApi?: boolean
 }
 
 export type Dialect = CliResults["dialect"]
@@ -73,6 +74,18 @@ export async function runCli(): Promise<CliResults | undefined> {
     }
   }
 
+  const useCloudflareApi = await confirm({
+    message: "Will your API run on Cloudflare Workers (Wrangler)?",
+    initialValue: true,
+  })
+
+  if (isCancel(useCloudflareApi)) {
+    outro("Setup cancelled.")
+    return undefined
+  }
+
+  const shouldUseCloudflareApi = Boolean(useCloudflareApi)
+
   let noInstall = noInstallFlag
   if (!noInstall) {
     const pkgManager = getUserPkgManager()
@@ -98,5 +111,6 @@ export async function runCli(): Promise<CliResults | undefined> {
     dialect,
     provider,
     noInstall,
+    useCloudflareApi: shouldUseCloudflareApi,
   }
 }

@@ -4,6 +4,7 @@ import { getUserPkgManager } from "@/utils/get-user-pkg-manager.js"
 import path from "path"
 import { installBaseTemplate } from "./install-base-template.js"
 import { installPackages } from "./install-packages.js"
+import { configureWranglerDev } from "./configure-wrangler-dev.js"
 
 interface ScaffoldProjectOptions {
   projectName: string
@@ -11,9 +12,16 @@ interface ScaffoldProjectOptions {
   dialect: Dialect
   installers: InstallerMap
   databaseProvider: Provider
+  useCloudflareApi: boolean
 }
 
-export const scaffoldProject = async ({ databaseProvider, projectName, installers, orm }: ScaffoldProjectOptions) => {
+export const scaffoldProject = async ({
+  databaseProvider,
+  projectName,
+  installers,
+  orm,
+  useCloudflareApi,
+}: ScaffoldProjectOptions) => {
   const projectDir = path.resolve(process.cwd(), projectName)
   const pkgManager = getUserPkgManager()
 
@@ -24,6 +32,7 @@ export const scaffoldProject = async ({ databaseProvider, projectName, installer
     installers,
     projectName,
     databaseProvider,
+    useCloudflareApi,
   })
 
   installPackages({
@@ -33,7 +42,15 @@ export const scaffoldProject = async ({ databaseProvider, projectName, installer
     installers,
     projectName,
     databaseProvider,
+    useCloudflareApi,
   })
+
+  if (useCloudflareApi) {
+    configureWranglerDev({
+      projectDir,
+      pkgManager,
+    })
+  }
 
   return projectDir
 }
