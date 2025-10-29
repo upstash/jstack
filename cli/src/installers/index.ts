@@ -40,6 +40,7 @@ export interface InstallerOptions {
   appRouter?: boolean
   projectName: string
   databaseProvider: Provider
+  useCloudflareApi?: boolean
 }
 
 export type Installer = (opts: InstallerOptions) => void

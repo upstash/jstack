@@ -16,7 +16,7 @@ const main = async () => {
     return
   }
 
-  const { projectName, orm, dialect, provider } = results
+  const { projectName, orm, dialect, provider, useCloudflareApi } = results
 
   const installers = buildInstallerMap(orm, provider)
 
@@ -26,6 +26,7 @@ const main = async () => {
     databaseProvider: provider ?? "neon",
     installers,
     projectName,
+    useCloudflareApi: useCloudflareApi ?? false,
   })
 
   const pkgJson = fs.readJSONSync(path.join(projectDir, "package.json"))
