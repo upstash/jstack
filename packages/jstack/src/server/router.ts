@@ -111,6 +111,20 @@ interface InternalContext {
   __parsed_body?: Record<string, unknown>
 }
 
+export function normalizeBasePath(basePath?: string): string {
+  if (!basePath || basePath === "/") {
+    return ""
+  }
+
+  const trimmed = basePath.replace(/^\/+|\/+$/g, "")
+  return trimmed ? `/${trimmed}` : ""
+}
+
+export function getRouterBasePath(router: Hono<any, any, any>): string {
+  const rawBasePath = (router as { _basePath?: string })._basePath
+  return normalizeBasePath(rawBasePath)
+}
+
 export class Router<
   T extends Record<string, OperationType<any, any> | Record<string, any>> = {},
   E extends Env = any,
@@ -157,17 +171,31 @@ export class Router<
   }
 
   registerSubrouterMiddleware() {
-    this.use(async (c, next) => {
-      const [basePath, routerName] = c.req.path
-        .split("/")
-        .filter(Boolean)
-        .slice(0, 2)
+    const normalizedBasePath = getRouterBasePath(this)
+    const baseSegments = normalizedBasePath.split("/").filter(Boolean)
 
-      const key = `/${basePath}/${routerName}`
-      const subRouter = await this._metadata.subRouters[key]
+    this.use(async (c, next) => {
+      const pathSegments = c.req.path.split("/").filter(Boolean)
+      const hasMatchingBase =
+        pathSegments.length > baseSegments.length &&
+        baseSegments.every((segment, index) => pathSegments[index] === segment)
+
+      if (!hasMatchingBase) {
+        return next()
+      }
+
+      const routerName = pathSegments[baseSegments.length]
+      const key = `${normalizedBasePath}/${routerName}`
+      const subRouter = Object.prototype.hasOwnProperty.call(
+        this._metadata.subRouters,
+        key,
+      )
+        ? await this._metadata.subRouters[key]
+        : undefined
 
       if (subRouter) {
-        const rewrittenPath = "/" + c.req.path.split("/").slice(3).join("/")
+        const rewrittenPath =
+          "/" + pathSegments.slice(baseSegments.length + 1).join("/")
         const newUrl = new URL(c.req.url)
         newUrl.pathname = rewrittenPath
 

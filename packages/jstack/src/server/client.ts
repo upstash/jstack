@@ -133,10 +133,16 @@ export const createClient = <T extends Router<any>>(
     ...opts
   } = options ?? ({} as ClientConfig)
 
+  const normalizedBaseUrl = baseUrl.replace(/\/+$/, "")
+
   const jfetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     // remove baseUrl from input if already included, for example during SSR
-    const inputPath = input.toString().replace(baseUrl, "")
-    const targetUrl = baseUrl + inputPath
+    const inputStr = input.toString()
+    const inputPath =
+      normalizedBaseUrl && inputStr.startsWith(normalizedBaseUrl)
+        ? inputStr.slice(normalizedBaseUrl.length)
+        : inputStr
+    const targetUrl = normalizedBaseUrl + inputPath
 
     const res = await fetch(targetUrl, {
       ...init,
@@ -156,12 +162,12 @@ export const createClient = <T extends Router<any>>(
     return res
   }
 
-  const baseClient = hc(baseUrl, {
+  const baseClient = hc(normalizedBaseUrl, {
     ...opts,
     fetch: opts.fetch || jfetch,
   }) as unknown as UnionToIntersection<Client<T>>
 
-  return createProxy(baseClient, baseUrl) as typeof baseClient
+  return createProxy(baseClient, normalizedBaseUrl) as typeof baseClient
 }
 
 // export type ExtractAppRouter<T> = T extends {
@@ -244,7 +250,10 @@ function createProxy(
         if (prop === "$url") {
           return (args?: any) => {
             const endpointPath = `/${routePath.slice(0, -1).join("/")}`
-            const normalizedPath = endpointPath.replace(baseUrl, "")
+            const normalizedPath =
+              baseUrl && endpointPath.startsWith(baseUrl)
+                ? endpointPath.slice(baseUrl.length)
+                : endpointPath
             const url = new URL(baseUrl + normalizedPath)
 
             if (args?.query) {
@@ -260,7 +269,10 @@ function createProxy(
         if (prop === "$ws") {
           return () => {
             const endpointPath = `/${routePath.slice(0, -1).join("/")}`
-            const normalizedPath = endpointPath.replace(baseUrl, "")
+            const normalizedPath =
+              baseUrl && endpointPath.startsWith(baseUrl)
+                ? endpointPath.slice(baseUrl.length)
+                : endpointPath
             const url = new URL(baseUrl + normalizedPath)
 
             // Change protocol to ws:// or wss:// depending on if https or http

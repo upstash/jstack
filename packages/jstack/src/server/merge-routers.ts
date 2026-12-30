@@ -1,5 +1,5 @@
 import { Hono } from "hono"
-import { Router } from "./router"
+import { getRouterBasePath, Router } from "./router"
 
 export type InferSchemaFromRouters<
   R extends Record<string, Router<any> | (() => Promise<Router<any>>)>,
@@ -28,21 +28,26 @@ export function mergeRouters<
     registeredPaths: [],
   }
 
+  const normalizedBasePath = getRouterBasePath(api)
+
   for (const [key, router] of Object.entries(routers)) {
+    const normalizedKey = key.replace(/^\/+|\/+$/g, "")
+    const subRouterKey = `${normalizedBasePath}/${normalizedKey}`
+
     // lazy-loaded routers using `dynamic()` use proxy to avoid loading bundle initially
     if (typeof router === "function") {
       const proxyRouter = new Router()
 
       proxyRouter.all("*", async (c) => {
         const actualRouter = await router()
-        mergedRouter._metadata.subRouters[`/api/${key}`] = actualRouter
+        mergedRouter._metadata.subRouters[subRouterKey] = actualRouter
 
         return actualRouter.fetch(c.req.raw, c.env)
       })
-      mergedRouter._metadata.subRouters[`/api/${key}`] = proxyRouter
+      mergedRouter._metadata.subRouters[subRouterKey] = proxyRouter
     } else if (router instanceof Router) {
       // statically imported routers can be assigned directly
-      mergedRouter._metadata.subRouters[`/api/${key}`] = router
+      mergedRouter._metadata.subRouters[subRouterKey] = router
     }
   }
 
